@@ -9,6 +9,8 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float enemySpeed = 1.4f;
     [SerializeField] private float spawnDelay = 0.8f;
     [SerializeField] private float emergenceDuration = 2.4f;
+    private ObstacleSpawner obstacleSpawner;
+    private Coroutine obstacleRoutine;
 
     private static readonly int[] EnemiesPerLevel = { 5, 7, 9 };
 
@@ -48,6 +50,15 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
+        obstacleSpawner = FindAnyObjectByType<ObstacleSpawner>();
+        if (obstacleSpawner == null)
+        {
+            Debug.LogError("obstacleSpawner needs a ObstacleSpawner in the scene.", this);
+            enabled = false;
+            return;
+        }
+
+
         CreateArenaLine();
         StartCoroutine(PlayLevels());
     }
@@ -68,6 +79,7 @@ public class EnemySpawner : MonoBehaviour
     {
         for (int level = 1; level <= EnemiesPerLevel.Length && !scoreManager.IsGameOver; level++)
         {
+            obstacleRoutine = StartCoroutine(obstacleSpawner.SpawnObstacle());
             PolygonPath.Configure(4 + level, Vector2.zero, arenaRadius);
             UpdateArenaLine();
             scoreManager.SetLevel(level);
@@ -85,6 +97,11 @@ public class EnemySpawner : MonoBehaviour
             while (aliveEnemies > 0 && !scoreManager.IsGameOver)
             {
                 yield return null;
+            }
+
+            if (obstacleRoutine != null){
+                StopCoroutine(obstacleRoutine);
+                obstacleRoutine = null;
             }
 
             if (scoreManager.IsGameOver)

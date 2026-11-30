@@ -1,21 +1,28 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class ObstacleSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject obstaclePrefab;
-    [SerializeField] private float spawnInterval = 0.5f; //in secs
+    public float spawnInterval; //in secs
+    public float minimumScale = 0.75f;
+    public float maximumScale = 1.5f;
     private float spawnRadius = 4.8f;
 
-    void Start()
-    {
-        InvokeRepeating("SpawnObstacle", 1, spawnInterval);
-    }
-
-    void SpawnObstacle()
+    public IEnumerator SpawnObstacle()
     {   
 
-        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * (spawnRadius);
-        Instantiate(obstaclePrefab, Vector2.zero + randomOffset, Quaternion.identity);
+        while (true)
+    {
+        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * spawnRadius;
+
+        GameObject obstacle = Instantiate(obstaclePrefab, randomOffset, Quaternion.identity);
+
+        float randomScale = UnityEngine.Random.Range(minimumScale, maximumScale);
+        obstacle.transform.localScale *= randomScale;
+
+        yield return new WaitForSeconds(spawnInterval);
+    }
     }
 }
