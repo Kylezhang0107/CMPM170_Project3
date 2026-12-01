@@ -17,11 +17,14 @@ public class EnemyMovement : MonoBehaviour
     private float emergenceElapsed;
     private bool emerging;
     private bool removed;
+    [SerializeField] private AudioClip hurtSound;
+    [SerializeField] private AudioClip attackSound;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
     }
+    
 
     public void Initialize(
         float speed,
@@ -60,6 +63,11 @@ public class EnemyMovement : MonoBehaviour
         }
 
         hitPoints--;
+        if (hurtSound != null)
+        {
+            AudioSource.PlayClipAtPoint(hurtSound, transform.position, 1f);
+        }
+
         if (hitPoints <= 0)
         {
             RemoveEnemy(true);
@@ -127,6 +135,10 @@ public class EnemyMovement : MonoBehaviour
         {
             scoreManager.AddScore(-ContactScorePenalty);
             player.TakeDamage(contactDamage);
+            if (attackSound != null)
+        {
+            AudioSource.PlayClipAtPoint(attackSound, transform.position, 1f);
+        }
             RemoveEnemy(false);
         }
     }

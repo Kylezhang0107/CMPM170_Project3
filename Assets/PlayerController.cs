@@ -6,6 +6,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PixelProjectile projectilePrefab;
     [SerializeField] private float moveSpeed = 5.5f;
     [SerializeField] private float fireInterval = 0.25f;
+    [SerializeField] private AudioClip shootSound;
+
+    private AudioSource audioSource;
 
     private Rigidbody2D body;
     private ScoreManager scoreManager;
@@ -30,6 +33,12 @@ public class PlayerController : MonoBehaviour
             Debug.LogError("PlayerController needs a projectile prefab assigned.", this);
             enabled = false;
             return;
+        }
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
         }
 
         scoreManager = FindAnyObjectByType<ScoreManager>();
@@ -111,6 +120,11 @@ public class PlayerController : MonoBehaviour
         Vector3 spawnPosition = transform.position + (Vector3)(direction * 0.55f);
         PixelProjectile projectile = Instantiate(projectilePrefab, spawnPosition, Quaternion.identity);
         projectile.Initialize(direction);
+
+        if (shootSound != null)
+        {
+            audioSource.PlayOneShot(shootSound, 0.25f);
+        }
     }
 
     private float GetHorizontalInput()

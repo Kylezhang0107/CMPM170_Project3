@@ -151,7 +151,7 @@ MonoBehaviour:
   obstaclePrefab: {fileID: 5812690167371566351, guid: 87e4867a8918d8a46b0a865e131f2402, type: 3}
   spawnInterval: 1
   minimumScale: 0.75
-  mmaximumScale: 1.5
+  maximumScale: 1.5
 --- !u!4 &10860632
 Transform:
   m_ObjectHideFlags: 0
@@ -1012,6 +1012,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 11400000, guid: 3b0d970e24e14e7f8fd4f5335a989a33, type: 3}
   moveSpeed: 5.5
   fireInterval: 0.25
+  shootSound: {fileID: 8300000, guid: 330f626c5b2702040b8b07dda1ee32f1, type: 3}
 --- !u!212 &1517190998
 SpriteRenderer:
   serializedVersion: 3
