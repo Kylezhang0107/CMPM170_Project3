@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 505572864380858604}
   - component: {fileID: -2741195192205191818}
   - component: {fileID: -8248311162208868679}
+  - component: {fileID: 11400001}
   m_Layer: 0
   m_Name: Obstacle
   m_TagString: Obstacle
@@ -157,3 +158,16 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.04
+--- !u!114 &11400001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5812690167371566351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a7d251992e54a61997c4bed8ea62317, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MushroomObstacle
+  hitsToBurst: 2

@@ -79,7 +79,7 @@ public class EnemySpawner : MonoBehaviour
     {
         for (int level = 1; level <= EnemiesPerLevel.Length && !scoreManager.IsGameOver; level++)
         {
-            obstacleRoutine = StartCoroutine(obstacleSpawner.SpawnObstacle());
+            obstacleRoutine = StartCoroutine(obstacleSpawner.SpawnObstacle(this));
             PolygonPath.Configure(4 + level, Vector2.zero, arenaRadius);
             UpdateArenaLine();
             scoreManager.SetLevel(level);
@@ -90,7 +90,7 @@ public class EnemySpawner : MonoBehaviour
 
             for (int i = 0; i < enemyCount && !scoreManager.IsGameOver; i++)
             {
-                SpawnEnemy(i);
+                SpawnEnemy(i % 3 == 0, Vector2.zero);
                 yield return new WaitForSeconds(spawnDelay);
             }
 
@@ -123,12 +123,26 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    private void SpawnEnemy(int index)
+    public void SpawnMushroomEnemies(Vector2 position)
     {
-        bool isLarge = index % 3 == 0;
+        if (scoreManager.IsGameOver)
+        {
+            return;
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            float angle = i * 120f * Mathf.Deg2Rad;
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.45f;
+            SpawnEnemy(false, position + offset);
+        }
+    }
+
+    private void SpawnEnemy(bool isLarge, Vector2 position)
+    {
         float size = isLarge ? 1.05f : 0.68f;
 
-        EnemyMovement movement = Instantiate(enemyPrefab, Vector3.zero, Quaternion.identity);
+        EnemyMovement movement = Instantiate(enemyPrefab, position, Quaternion.identity);
         GameObject enemy = movement.gameObject;
         enemy.name = isLarge ? "Large Centipede" : "Small Centipede";
         enemy.transform.localScale = Vector3.one * size;

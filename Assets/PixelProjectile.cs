@@ -4,6 +4,7 @@ public class PixelProjectile : MonoBehaviour
 {
     [SerializeField] private float speed = 10f;
     private Rigidbody2D body;
+    private bool hitObstacle;
 
     private void Awake()
     {
@@ -37,8 +38,19 @@ public class PixelProjectile : MonoBehaviour
     }
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Obstacle"))
+        if (!hitObstacle && collision.gameObject.CompareTag("Obstacle"))
         {
+            hitObstacle = true;
+            MushroomObstacle obstacle = collision.gameObject.GetComponent<MushroomObstacle>();
+            if (obstacle != null)
+            {
+                obstacle.TakeHit();
+            }
+            else
+            {
+                Debug.LogError("Obstacle needs a MushroomObstacle component.", collision.gameObject);
+            }
+
             Destroy(gameObject);
         }
     }
