@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     private AudioSource audioSource;
 
     private Rigidbody2D body;
+    private Collider2D playerCollider;
     private ScoreManager scoreManager;
     private float trackDistance;
     private float currentPerimeter;
@@ -20,8 +21,8 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         body = GetComponent<Rigidbody2D>();
-        CircleCollider2D collider = GetComponent<CircleCollider2D>();
-        if (body == null || collider == null)
+        playerCollider = GetComponent<CircleCollider2D>();
+        if (body == null || playerCollider == null)
         {
             Debug.LogError("Player needs a Rigidbody2D and CircleCollider2D in the scene.", this);
             enabled = false;
@@ -117,8 +118,19 @@ public class PlayerController : MonoBehaviour
 
     private void FireProjectile(Vector2 direction)
     {
-        Vector3 spawnPosition = transform.position + (Vector3)(direction * 0.55f);
+        if (!PolygonPath.TryGetProjectileSpawnPosition(
+                trackDistance, transform.position, direction, out Vector2 spawnPosition))
+        {
+            Debug.LogWarning("Could not find a projectile spawn position inside the arena.", this);
+            return;
+        }
+
         PixelProjectile projectile = Instantiate(projectilePrefab, spawnPosition, Quaternion.identity);
+        Collider2D projectileCollider = projectile.GetComponent<Collider2D>();
+        if (projectileCollider != null)
+        {
+            Physics2D.IgnoreCollision(playerCollider, projectileCollider);
+        }
         projectile.Initialize(direction);
 
         if (shootSound != null)

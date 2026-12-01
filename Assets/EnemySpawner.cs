@@ -5,14 +5,15 @@ using UnityEngine;
 public class EnemySpawner : MonoBehaviour
 {
     [SerializeField] private EnemyMovement enemyPrefab;
-    [SerializeField] private float arenaRadius = 6.8f;
+    [SerializeField] private float arenaRadius = 8.5f;
     [SerializeField] private float enemySpeed = 1.4f;
     [SerializeField] private float spawnDelay = 0.8f;
     [SerializeField] private float emergenceDuration = 2.4f;
     private ObstacleSpawner obstacleSpawner;
     private Coroutine obstacleRoutine;
 
-    private static readonly int[] EnemiesPerLevel = { 5, 7, 9 };
+    private static readonly int[] EnemiesPerLevel = { 5, 7, 9, 11, 13 };
+    private static readonly int[] SidesPerLevel = { 6, 5, 4, 3, 10 };
 
     private readonly List<GameObject> enemies = new List<GameObject>();
     private ScoreManager scoreManager;
@@ -22,7 +23,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void Awake()
     {
-        PolygonPath.Configure(5, Vector2.zero, arenaRadius);
+        PolygonPath.Configure(6, Vector2.zero, arenaRadius);
     }
 
     private void Start()
@@ -79,14 +80,14 @@ public class EnemySpawner : MonoBehaviour
     {
         for (int level = 1; level <= EnemiesPerLevel.Length && !scoreManager.IsGameOver; level++)
         {
-            obstacleRoutine = StartCoroutine(obstacleSpawner.SpawnObstacle(this));
-            PolygonPath.Configure(4 + level, Vector2.zero, arenaRadius);
+            PolygonPath.Configure(SidesPerLevel[level - 1], Vector2.zero, arenaRadius, level == 5);
             UpdateArenaLine();
             scoreManager.SetLevel(level);
 
             int enemyCount = EnemiesPerLevel[level - 1];
             aliveEnemies = 0;
             enemies.Clear();
+            obstacleRoutine = StartCoroutine(obstacleSpawner.SpawnObstacle(this));
 
             for (int i = 0; i < enemyCount && !scoreManager.IsGameOver; i++)
             {
@@ -134,7 +135,17 @@ public class EnemySpawner : MonoBehaviour
         {
             float angle = i * 120f * Mathf.Deg2Rad;
             Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.45f;
-            SpawnEnemy(false, position + offset);
+            Vector2 spawnPosition = position + offset;
+            while (!PolygonPath.ContainsPoint(spawnPosition) && offset.sqrMagnitude > 0.000001f)
+            {
+                offset *= 0.5f;
+                spawnPosition = position + offset;
+            }
+            if (!PolygonPath.ContainsPoint(spawnPosition))
+            {
+                spawnPosition = position;
+            }
+            SpawnEnemy(false, spawnPosition);
         }
     }
 
@@ -218,8 +229,10 @@ public static class PolygonPath
     public static int Sides { get; private set; }
     public static float Radius { get; private set; }
     public static float Perimeter { get; private set; }
+    public static double Area { get; private set; }
+    public static Vector2 Center { get { return center; } }
 
-    public static void Configure(int sides, Vector2 polygonCenter, float radius)
+    public static void Configure(int sides, Vector2 polygonCenter, float radius, bool star = false)
     {
         Sides = Mathf.Max(3, sides);
         Radius = Mathf.Max(0.1f, radius);
@@ -228,19 +241,25 @@ public static class PolygonPath
         segmentLengths = new float[Sides];
         cumulativeLengths = new float[Sides + 1];
         Perimeter = 0f;
+        Area = 0d;
 
         for (int i = 0; i < Sides; i++)
         {
             float angle = (-90f + i * 360f / Sides) * Mathf.Deg2Rad;
-            vertices[i] = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius;
+            float vertexRadius = star && i % 2 == 1 ? Radius * 0.5f : Radius;
+            vertices[i] = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * vertexRadius;
         }
 
         for (int i = 0; i < Sides; i++)
         {
+            Vector2 a = vertices[i] - center;
+            Vector2 b = vertices[(i + 1) % Sides] - center;
+            Area += (double)a.x * b.y - (double)b.x * a.y;
             segmentLengths[i] = Vector2.Distance(vertices[i], vertices[(i + 1) % Sides]);
             Perimeter += segmentLengths[i];
             cumulativeLengths[i + 1] = Perimeter;
         }
+        Area = System.Math.Abs(Area) * 0.5d;
     }
 
     public static Vector2 PositionAt(float distance)
@@ -264,6 +283,52 @@ public static class PolygonPath
     public static Vector2 VertexAt(int index)
     {
         return vertices[index % Sides];
+    }
+
+    public static bool TryGetProjectileSpawnPosition(
+        float distance, Vector2 origin, Vector2 direction, out Vector2 position)
+    {
+        float offset = 0.55f;
+        position = origin + direction * offset;
+        while (!ContainsPoint(position) && offset > 0.001f)
+        {
+            offset *= 0.5f;
+            position = origin + direction * offset;
+        }
+
+        if (ContainsPoint(position) && ContainsPoint(position + direction * 0.2f))
+        {
+            return true;
+        }
+
+        GetSegment(distance, out int segment, out float fraction);
+        Vector2 start = vertices[segment];
+        Vector2 end = vertices[(segment + 1) % Sides];
+        Vector2 midpoint = Vector2.Lerp(start, end, 0.5f) + direction * 0.02f;
+        if (!ContainsPoint(midpoint) || !ContainsPoint(midpoint + direction * 0.2f))
+        {
+            return false;
+        }
+
+        // Move the muzzle along its edge only as far as needed to clear a sharp corner.
+        float low = 0f;
+        float high = 1f;
+        for (int i = 0; i < 16; i++)
+        {
+            float t = (low + high) * 0.5f;
+            Vector2 candidate = Vector2.Lerp(start, end, Mathf.Lerp(fraction, 0.5f, t)) + direction * 0.02f;
+            if (ContainsPoint(candidate) && ContainsPoint(candidate + direction * 0.2f))
+            {
+                high = t;
+            }
+            else
+            {
+                low = t;
+            }
+        }
+
+        position = Vector2.Lerp(start, end, Mathf.Lerp(fraction, 0.5f, high)) + direction * 0.02f;
+        return true;
     }
 
     public static bool ContainsPoint(Vector2 point)

@@ -17,6 +17,7 @@ public class EnemyMovement : MonoBehaviour
     private float emergenceElapsed;
     private bool emerging;
     private bool removed;
+    private bool returningToCenter;
     [SerializeField] private AudioClip hurtSound;
     [SerializeField] private AudioClip attackSound;
 
@@ -81,8 +82,12 @@ public class EnemyMovement : MonoBehaviour
             return;
         }
 
-        Vector2 targetPosition = player.transform.position;
         Vector2 currentPosition = body != null ? body.position : (Vector2)transform.position;
+        if (returningToCenter && Vector2.Distance(currentPosition, PolygonPath.Center) < 0.1f)
+        {
+            returningToCenter = false;
+        }
+        Vector2 targetPosition = returningToCenter ? PolygonPath.Center : (Vector2)player.transform.position;
         Vector2 direction = targetPosition - currentPosition;
 
         if (emerging)
@@ -109,6 +114,16 @@ public class EnemyMovement : MonoBehaviour
                 currentPosition,
                 targetPosition,
                 moveSpeed * Time.fixedDeltaTime);
+            if (!returningToCenter && !PolygonPath.ContainsPoint(nextPosition))
+            {
+                returningToCenter = true;
+                targetPosition = PolygonPath.Center;
+                direction = targetPosition - currentPosition;
+                nextPosition = Vector2.MoveTowards(
+                    currentPosition,
+                    targetPosition,
+                    moveSpeed * Time.fixedDeltaTime);
+            }
             if (body != null)
             {
                 body.MovePosition(nextPosition);
