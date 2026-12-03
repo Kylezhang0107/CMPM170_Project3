@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class MushroomObstacle : MonoBehaviour
 {
-    [SerializeField] private int hitsToBurst = 2;
+    [SerializeField] private int hitsToBurst = 3;
 
     private EnemySpawner enemySpawner;
     private int hits;

@@ -6,8 +6,8 @@ public class ObstacleSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject obstaclePrefab;
     public float spawnInterval; //in secs
-    public float minimumScale = 0.75f;
-    public float maximumScale = 1.5f;
+    public float minimumScale = 0.5f;
+    public float maximumScale = 2f;
     [SerializeField, Range(0, 100)] private int maxCoveragePercent = 60;
     private const float SpawnRadiusRatio = 4.8f / 6.8f;
 

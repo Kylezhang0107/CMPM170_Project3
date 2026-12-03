@@ -7,7 +7,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private EnemyMovement enemyPrefab;
     [SerializeField] private float arenaRadius = 8.5f;
     [SerializeField] private float enemySpeed = 1.4f;
-    [SerializeField] private float spawnDelay = 0.8f;
+    [SerializeField] private float spawnDelay = 2f;
     [SerializeField] private float emergenceDuration = 2.4f;
     private ObstacleSpawner obstacleSpawner;
     private Coroutine obstacleRoutine;
