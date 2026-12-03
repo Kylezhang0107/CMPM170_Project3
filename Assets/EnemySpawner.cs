@@ -181,7 +181,7 @@ public class EnemySpawner : MonoBehaviour
         arenaLine.positionCount = PolygonPath.Sides;
         arenaLine.startColor = new Color(0.3f, 1f, 0.85f, 1f);
         arenaLine.endColor = arenaLine.startColor;
-        arenaLine.sortingOrder = -1;
+        arenaLine.sortingOrder = 1;
 
         Shader shader = Shader.Find("Sprites/Default");
         if (shader == null)

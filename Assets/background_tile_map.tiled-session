@@ -1,0 +1,39 @@
+{
+    "activeFile": "background_map.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "fileStates": {
+        "background_map.tmx": {
+            "scale": 1.2496,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 391.3252240717029,
+                "y": 198.06338028169014
+            }
+        },
+        "map.tsx": {
+            "scaleInDock": 1.5063,
+            "scaleInEditor": 1
+        }
+    },
+    "last.imagePath": "C:/Users/yahir/Downloads/Cliffs, Grass Dirt Tileset by Spoon - Grass Update/Cliffs, Grass Dirt Tileset by Spoon",
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 44,
+    "openFiles": [
+        "map.tsx",
+        "background_map.tmx"
+    ],
+    "project": "background_tile_map.tiled-project",
+    "recentFiles": [
+        "map.tsx",
+        "background_map.tmx"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
+}
