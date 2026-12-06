@@ -179,7 +179,7 @@ public class EnemySpawner : MonoBehaviour
         arenaLine.loop = true;
         arenaLine.widthMultiplier = 0.08f;
         arenaLine.positionCount = PolygonPath.Sides;
-        arenaLine.startColor = new Color(0.3f, 1f, 0.85f, 1f);
+        arenaLine.startColor = new Color(0f, 1f, 0f, 1f);
         arenaLine.endColor = arenaLine.startColor;
         arenaLine.sortingOrder = 1;
 
