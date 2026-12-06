@@ -11,6 +11,13 @@ public class ObstacleSpawner : MonoBehaviour
     [SerializeField, Range(0, 100)] private int maxCoveragePercent = 60;
     private const float SpawnRadiusRatio = 4.8f / 6.8f;
 
+    public float maximumObstacles = 20;
+    public int totalObstaclesSpawned = 0;
+
+    public void Update()
+    {
+    }
+
     public IEnumerator SpawnObstacle(EnemySpawner enemySpawner)
     {
         CircleCollider2D prefabCollider = obstaclePrefab != null
@@ -53,11 +60,13 @@ public class ObstacleSpawner : MonoBehaviour
 
             float randomScale = UnityEngine.Random.Range(minimumScale, maximumScale);
             double candidateArea = CircleArea(prefabCollider, randomScale);
-            if (FitsCoverage(occupiedArea, candidateArea, PolygonPath.Area, maxCoveragePercent))
+
+            if (totalObstaclesSpawned < maximumObstacles && FitsCoverage(occupiedArea, candidateArea, PolygonPath.Area, maxCoveragePercent))
             {
                 GameObject obstacle = Instantiate(obstaclePrefab, randomOffset, Quaternion.identity);
                 obstacle.GetComponent<MushroomObstacle>().Initialize(enemySpawner);
                 obstacle.transform.localScale *= randomScale;
+                totalObstaclesSpawned++;
             }
 
             yield return new WaitForSeconds(spawnInterval);

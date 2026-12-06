@@ -101,6 +101,7 @@ public class EnemySpawner : MonoBehaviour
             }
 
             if (obstacleRoutine != null){
+                obstacleSpawner.totalObstaclesSpawned = 0;
                 StopCoroutine(obstacleRoutine);
                 obstacleRoutine = null;
             }
